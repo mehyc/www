@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  #hint {
+    position: fixed;
+    bottom: 40px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 14px;
+    color: #cccccc;
+    user-select: none;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="hint">輕觸畫面分享</div>
+<script>
+  function getQueryParam(name) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name);
+  }
+
+  const shareText = getQueryParam("text") || "我的屁屁很癢";
+  const hint = document.getElementById("hint");
+  let done = false;
+
+  async function doShare() {
+    if (done) return;
+    done = true;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: shareText });
+        return;
+      } catch (e) {
+        done = false;
+        return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      hint.textContent = "已複製文字，請貼上分享";
+    } catch (e) {
+      hint.textContent = shareText;
+    }
+  }
+
+  document.body.addEventListener("click", doShare, { passive: true });
+  document.body.addEventListener("touchend", doShare, { passive: true });
+</script>
+</body>
+</html>
